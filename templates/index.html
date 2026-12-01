@@ -1,204 +1,104 @@
 
 <!DOCTYPE html>
-<html lang="en">
-
+<html>
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-    <title>Height Weight Predictor</title>
+    <title>House Price Prediction</title>
 
     <style>
-
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-            font-family: 'Segoe UI', sans-serif;
-        }
-
         body {
-            min-height: 100vh;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            background: linear-gradient(135deg, #667eea, #764ba2);
-            padding: 30px;
+            font-family: Arial;
+            background-color: #f2f2f2;
+            text-align: center;
         }
 
-        /* Main white box */
         .container {
+            width: 450px;
+            margin: 30px auto;
+            padding: 25px;
             background: white;
-            width: 100%;
-            max-width: 650px;
-            min-height: 600px;
-            padding: 55px 60px;
-            border-radius: 25px;
-            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25);
+            border-radius: 10px;
         }
 
-        .icon {
-            font-size: 60px;
-            text-align: center;
-            margin-bottom: 18px;
-        }
-
-        h1 {
-            text-align: center;
-            color: #333;
-            font-size: 34px;
-            margin-bottom: 15px;
-        }
-
-        /* Boy and girl emojis */
-        .people {
-            text-align: center;
-            font-size: 55px;
-            margin: 15px 0 25px;
-            letter-spacing: 20px;
-        }
-
-        .description {
-            text-align: center;
-            color: #777;
-            font-size: 16px;
-            margin-bottom: 40px;
-            line-height: 1.7;
-        }
-
-        label {
-            display: block;
-            font-weight: 600;
-            color: #444;
-            font-size: 17px;
-            margin-bottom: 12px;
-        }
-
-        input {
-            width: 100%;
-            padding: 18px;
-            border: 1px solid #ddd;
-            border-radius: 12px;
-            font-size: 17px;
-            outline: none;
-            transition: 0.3s;
-            margin-bottom: 28px;
-        }
-
-        input:focus {
-            border-color: #764ba2;
-            box-shadow: 0 0 7px rgba(118, 75, 162, 0.3);
+        input, select {
+            width: 90%;
+            padding: 10px;
+            margin: 8px;
         }
 
         button {
-            width: 100%;
-            padding: 19px;
-            background: linear-gradient(135deg, #667eea, #764ba2);
-            border: none;
-            border-radius: 12px;
+            padding: 12px 25px;
+            background-color: #2874a6;
             color: white;
-            font-size: 19px;
-            font-weight: 600;
+            border: none;
             cursor: pointer;
-            transition: 0.3s;
         }
 
-        button:hover {
-            transform: translateY(-3px);
-            box-shadow: 0 8px 18px rgba(118, 75, 162, 0.3);
+        h2 {
+            color: #2874a6;
         }
-
-        .result {
-            margin-top: 30px;
-            padding: 23px;
-            background: #f0edff;
-            border-left: 5px solid #764ba2;
-            border-radius: 12px;
-            text-align: center;
-            color: #5c3b91;
-            font-size: 21px;
-            font-weight: 600;
-        }
-
-        .footer {
-            text-align: center;
-            margin-top: 35px;
-            color: #999;
-            font-size: 14px;
-        }
-
-        @media (max-width: 600px) {
-            .container {
-                padding: 35px 25px;
-                min-height: auto;
-            }
-
-            h1 {
-                font-size: 27px;
-            }
-
-            .people {
-                font-size: 45px;
-            }
-        }
-
     </style>
-
 </head>
 
 <body>
 
-    <div class="container">
+<div class="container">
 
-        <div class="icon">📏</div>
+    <h2>House Price Prediction</h2>
 
-        <h1>Height & Weight Predictor</h1>
+    <form action="/predict" method="POST">
 
-        <div class="people">
-            👦🏻 👧🏻
-        </div>
+        <input type="number" name="bedrooms"
+               placeholder="Bedrooms" step="any" required>
 
-        <p class="description">
-            Welcome to our Height & Weight Prediction System!
-            Enter your height below and let our
-            Machine Learning model predict your weight.
-        </p>
+        <input type="number" name="bathrooms"
+               placeholder="Bathrooms" step="any" required>
 
-        <form action="/predict" method="POST">
+        <input type="number" name="sqft_living"
+               placeholder="Living Area (sqft)" required>
 
-            <label for="height">
-                Enter Your Height
-            </label>
+        <input type="number" name="sqft_lot"
+               placeholder="Lot Area (sqft)" required>
 
-            <input
-                type="number"
-                id="height"
-                name="height"
-                placeholder="Enter your height"
-                step="any"
-                required
-            >
+        <input type="number" name="floors"
+               placeholder="Floors" step="any" required>
 
-            <button type="submit">
-                Predict Weight ✨
-            </button>
+        <input type="number" name="waterfront"
+               placeholder="Waterfront (0 or 1)" required>
 
-        </form>
+        <input type="number" name="view"
+               placeholder="View (0-4)" required>
 
-        {% if prediction_text %}
+        <input type="number" name="condition"
+               placeholder="Condition (1-5)" required>
 
-            <div class="result">
-                🎯 {{ prediction_text }}
-            </div>
+        <input type="number" name="sqft_above"
+               placeholder="Square Feet Above" required>
 
-        {% endif %}
+        <input type="number" name="sqft_basement"
+               placeholder="Square Feet Basement" required>
 
-        <div class="footer">
-            Powered by Flask & Linear Regression ❤️
-        </div>
+        <input type="number" name="yr_built"
+               placeholder="Year Built" required>
 
-    </div>
+        <input type="number" name="yr_renovated"
+               placeholder="Year Renovated" required>
+
+        <select name="city" required>
+            <option value="">Select City</option>
+
+            {% for city in cities %}
+                <option value="{{ city }}">{{ city }}</option>
+            {% endfor %}
+
+        </select>
+
+        <button type="submit">Predict Price</button>
+
+    </form>
+
+    <h3>{{ prediction_text }}</h3>
+
+</div>
 
 </body>
-
 </html>
