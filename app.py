@@ -5,80 +5,89 @@ import pickle
 
 app = Flask(__name__)
 
-# Load trained model
-with open("minpro1_reg.pkl", "rb") as f:
+# Load trained classification model
+with open("minpro2_classification.pkl", "rb") as f:
     model = pickle.load(f)
 
-# City mapping (same order as training)
-cities = [
-    'Shoreline', 'Seattle', 'Kent', 'Bellevue', 'Redmond',
-    'Maple Valley', 'North Bend', 'Lake Forest Park', 'Sammamish',
-    'Auburn', 'Des Moines', 'Bothell', 'Federal Way', 'Kirkland',
-    'Issaquah', 'Woodinville', 'Normandy Park', 'Fall City', 'Renton',
-    'Carnation', 'Snoqualmie', 'Duvall', 'Burien', 'Covington',
-    'Inglewood-Finn Hill', 'Kenmore', 'Newcastle', 'Mercer Island',
-    'Black Diamond', 'Ravensdale', 'Clyde Hill', 'Algona', 'Skykomish',
-    'Tukwila', 'Vashon', 'Yarrow Point', 'SeaTac', 'Medina',
-    'Enumclaw', 'Snoqualmie Pass', 'Pacific', 'Beaux Arts Village',
-    'Preston', 'Milton'
+# Input features in the same order as model training
+features = [
+    'fixed acidity',
+    'volatile acidity',
+    'citric acid',
+    'residual sugar',
+    'chlorides',
+    'free sulfur dioxide',
+    'total sulfur dioxide',
+    'density',
+    'pH',
+    'sulphates',
+    'alcohol'
 ]
 
-city_dict = {}
-
-i = 0
-for city in cities:
-    city_dict[city] = i
-    i = i + 1
-
-
+# Home page
 @app.route("/")
 def home():
-    return render_template("index.html", cities=cities)
+    return render_template("index.html")
 
 
+# Prediction route
 @app.route("/predict", methods=["POST"])
 def predict():
 
-    bedrooms = float(request.form["bedrooms"])
-    bathrooms = float(request.form["bathrooms"])
-    sqft_living = float(request.form["sqft_living"])
-    sqft_lot = float(request.form["sqft_lot"])
-    floors = float(request.form["floors"])
-    waterfront = int(request.form["waterfront"])
-    view = int(request.form["view"])
-    condition = int(request.form["condition"])
-    sqft_above = float(request.form["sqft_above"])
-    sqft_basement = float(request.form["sqft_basement"])
-    yr_built = int(request.form["yr_built"])
-    yr_renovated = int(request.form["yr_renovated"])
+    try:
+        fixed_acidity = float(request.form["fixed acidity"])
+        volatile_acidity = float(request.form["volatile acidity"])
+        citric_acid = float(request.form["citric acid"])
+        residual_sugar = float(request.form["residual sugar"])
+        chlorides = float(request.form["chlorides"])
+        free_sulfur_dioxide = float(request.form["free sulfur dioxide"])
+        total_sulfur_dioxide = float(request.form["total sulfur dioxide"])
+        density = float(request.form["density"])
+        ph = float(request.form["pH"])
+        sulphates = float(request.form["sulphates"])
+        alcohol = float(request.form["alcohol"])
 
-    city = request.form["city"]
-    city = city_dict[city]
+        input_data = pd.DataFrame([[
+            fixed_acidity,
+            volatile_acidity,
+            citric_acid,
+            residual_sugar,
+            chlorides,
+            free_sulfur_dioxide,
+            total_sulfur_dioxide,
+            density,
+            ph,
+            sulphates,
+            alcohol
+        ]], columns=features)
 
-    # Assuming USA was encoded as 0
-    country = 0
+        prediction = model.predict(input_data)[0]
 
-    input_data = pd.DataFrame([[
-        bedrooms, bathrooms, sqft_living, sqft_lot,
-        floors, waterfront, view, condition,
-        sqft_above, sqft_basement, yr_built,
-        yr_renovated, city, country
-    ]], columns=[
-        'bedrooms', 'bathrooms', 'sqft_living', 'sqft_lot',
-        'floors', 'waterfront', 'view', 'condition',
-        'sqft_above', 'sqft_basement', 'yr_built',
-        'yr_renovated', 'city', 'country'
-    ])
+        prediction = int(prediction)
 
-    prediction = model.predict(input_data)[0]
+        # Get prediction confidence if supported
+        confidence = None
+        if hasattr(model, "predict_proba"):
+            probabilities = model.predict_proba(input_data)[0]
+            confidence = round(float(max(probabilities)) * 100, 2)
 
-    prediction = round(float(prediction), 2)
+        return render_template(
+            "index.html",
+            prediction_text=f"Predicted Wine Quality: {prediction}",
+            confidence=confidence
+        )
 
-    return render_template(
-        "index.html",
-        cities=cities,
-        prediction_text=f"Predicted House Price: ${prediction:,.2f}"
-    )
+    except ValueError:
+        return render_template(
+            "index.html",
+            error="Please enter valid numerical values."
+        )
+
+    except Exception as e:
+        return render_template(
+            "index.html",
+            error=f"Prediction error: {str(e)}"
+        )
 
 
 if __name__ == "__main__":

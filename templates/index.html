@@ -1,41 +1,178 @@
 
 <!DOCTYPE html>
-<html>
+<html lang="en">
+
 <head>
-    <title>House Price Prediction</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Wine Quality Prediction</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
 
     <style>
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
         body {
-            font-family: Arial;
-            background-color: #f2f2f2;
-            text-align: center;
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #1d1021, #45152f, #762a43);
+            min-height: 100vh;
+            padding: 35px 15px;
+            color: #333;
         }
 
         .container {
-            width: 450px;
-            margin: 30px auto;
-            padding: 25px;
-            background: white;
-            border-radius: 10px;
+            max-width: 950px;
+            margin: auto;
+            background: #fff;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.3);
         }
 
-        input, select {
-            width: 90%;
-            padding: 10px;
-            margin: 8px;
-        }
-
-        button {
-            padding: 12px 25px;
-            background-color: #2874a6;
+        .header {
+            background: linear-gradient(120deg, #641c38, #a33d5d);
             color: white;
-            border: none;
-            cursor: pointer;
+            padding: 35px 25px;
+            text-align: center;
         }
 
-        h2 {
-            color: #2874a6;
+        .header h1 {
+            font-size: 30px;
+            margin-bottom: 10px;
         }
+
+        .header p {
+            font-size: 13px;
+            color: #f4dce5;
+        }
+
+        .content {
+            padding: 35px;
+        }
+
+        .section-title {
+            font-size: 19px;
+            color: #641c38;
+            margin-bottom: 25px;
+            border-left: 4px solid #a33d5d;
+            padding-left: 12px;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 13px;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #444;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 13px;
+            border: 1px solid #ddd;
+            border-radius: 9px;
+            outline: none;
+            font-family: inherit;
+            font-size: 14px;
+            transition: 0.3s;
+        }
+
+        .form-group input:focus {
+            border-color: #963957;
+            box-shadow: 0 0 0 3px rgba(150,57,87,0.1);
+        }
+
+        .form-group small {
+            display: block;
+            margin-top: 5px;
+            color: #999;
+            font-size: 10px;
+        }
+
+        .predict-btn {
+            width: 100%;
+            padding: 15px;
+            margin-top: 30px;
+            border: none;
+            border-radius: 10px;
+            background: linear-gradient(120deg, #641c38, #a33d5d);
+            color: white;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.3s;
+            font-family: inherit;
+        }
+
+        .predict-btn:hover {
+            background: #4b142b;
+            transform: translateY(-2px);
+        }
+
+        .result {
+            margin-top: 25px;
+            padding: 22px;
+            text-align: center;
+            background: #f8edf1;
+            border: 1px solid #e9cbd6;
+            border-radius: 12px;
+            color: #641c38;
+        }
+
+        .result h2 {
+            font-size: 23px;
+            margin-bottom: 8px;
+        }
+
+        .result p {
+            font-size: 13px;
+        }
+
+        .error {
+            background: #fff0f0;
+            color: #b42318;
+            padding: 15px;
+            border-radius: 9px;
+            margin-top: 20px;
+            font-size: 13px;
+        }
+
+        .footer {
+            text-align: center;
+            padding: 20px;
+            background: #faf7f8;
+            color: #888;
+            font-size: 11px;
+        }
+
+        @media(max-width: 600px) {
+
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .content {
+                padding: 22px;
+            }
+
+            .header h1 {
+                font-size: 23px;
+            }
+
+        }
+
     </style>
 </head>
 
@@ -43,60 +180,159 @@
 
 <div class="container">
 
-    <h2>House Price Prediction</h2>
+    <div class="header">
 
-    <form action="/predict" method="POST">
+        <h1>🍷 Wine Quality Prediction</h1>
 
-        <input type="number" name="bedrooms"
-               placeholder="Bedrooms" step="any" required>
+        <p>
+            Machine Learning Based Wine Quality Classification System
+        </p>
 
-        <input type="number" name="bathrooms"
-               placeholder="Bathrooms" step="any" required>
+    </div>
 
-        <input type="number" name="sqft_living"
-               placeholder="Living Area (sqft)" required>
 
-        <input type="number" name="sqft_lot"
-               placeholder="Lot Area (sqft)" required>
+    <div class="content">
 
-        <input type="number" name="floors"
-               placeholder="Floors" step="any" required>
+        <h2 class="section-title">
+            Enter Wine Chemical Properties
+        </h2>
 
-        <input type="number" name="waterfront"
-               placeholder="Waterfront (0 or 1)" required>
 
-        <input type="number" name="view"
-               placeholder="View (0-4)" required>
+        <form action="/predict" method="POST">
 
-        <input type="number" name="condition"
-               placeholder="Condition (1-5)" required>
+            <div class="form-grid">
 
-        <input type="number" name="sqft_above"
-               placeholder="Square Feet Above" required>
 
-        <input type="number" name="sqft_basement"
-               placeholder="Square Feet Basement" required>
+                <div class="form-group">
+                    <label>Fixed Acidity</label>
+                    <input type="number" step="any"
+                    name="fixed acidity" placeholder="Example: 7.4" required>
+                    <small>Typical range: 4 – 16</small>
+                </div>
 
-        <input type="number" name="yr_built"
-               placeholder="Year Built" required>
 
-        <input type="number" name="yr_renovated"
-               placeholder="Year Renovated" required>
+                <div class="form-group">
+                    <label>Volatile Acidity</label>
+                    <input type="number" step="any"
+                    name="volatile acidity" placeholder="Example: 0.70" required>
+                    <small>Typical range: 0.1 – 1.6</small>
+                </div>
 
-        <select name="city" required>
-            <option value="">Select City</option>
 
-            {% for city in cities %}
-                <option value="{{ city }}">{{ city }}</option>
-            {% endfor %}
+                <div class="form-group">
+                    <label>Citric Acid</label>
+                    <input type="number" step="any"
+                    name="citric acid" placeholder="Example: 0.00" required>
+                    <small>Typical range: 0 – 1</small>
+                </div>
 
-        </select>
 
-        <button type="submit">Predict Price</button>
+                <div class="form-group">
+                    <label>Residual Sugar</label>
+                    <input type="number" step="any"
+                    name="residual sugar" placeholder="Example: 1.9" required>
+                    <small>Typical range: 0.5 – 16</small>
+                </div>
 
-    </form>
 
-    <h3>{{ prediction_text }}</h3>
+                <div class="form-group">
+                    <label>Chlorides</label>
+                    <input type="number" step="any"
+                    name="chlorides" placeholder="Example: 0.076" required>
+                    <small>Typical range: 0.01 – 0.6</small>
+                </div>
+
+
+                <div class="form-group">
+                    <label>Free Sulfur Dioxide</label>
+                    <input type="number" step="any"
+                    name="free sulfur dioxide" placeholder="Example: 11" required>
+                    <small>Typical range: 1 – 72</small>
+                </div>
+
+
+                <div class="form-group">
+                    <label>Total Sulfur Dioxide</label>
+                    <input type="number" step="any"
+                    name="total sulfur dioxide" placeholder="Example: 34" required>
+                    <small>Typical range: 6 – 289</small>
+                </div>
+
+
+                <div class="form-group">
+                    <label>Density</label>
+                    <input type="number" step="any"
+                    name="density" placeholder="Example: 0.9978" required>
+                    <small>Typical range: 0.99 – 1.01</small>
+                </div>
+
+
+                <div class="form-group">
+                    <label>pH</label>
+                    <input type="number" step="any"
+                    name="pH" placeholder="Example: 3.51" required>
+                    <small>Typical range: 2.7 – 4.0</small>
+                </div>
+
+
+                <div class="form-group">
+                    <label>Sulphates</label>
+                    <input type="number" step="any"
+                    name="sulphates" placeholder="Example: 0.56" required>
+                    <small>Typical range: 0.3 – 2.0</small>
+                </div>
+
+
+                <div class="form-group">
+                    <label>Alcohol</label>
+                    <input type="number" step="any"
+                    name="alcohol" placeholder="Example: 9.4" required>
+                    <small>Typical range: 8 – 15 %</small>
+                </div>
+
+
+            </div>
+
+
+            <button type="submit" class="predict-btn">
+                Predict Wine Quality
+            </button>
+
+        </form>
+
+
+        {% if prediction_text %}
+
+        <div class="result">
+
+            <h2>🍷 {{ prediction_text }}</h2>
+
+            {% if confidence is not none %}
+                <p>Model Confidence: {{ confidence }}%</p>
+            {% endif %}
+
+        </div>
+
+        {% endif %}
+
+
+        {% if error %}
+
+        <div class="error">
+            {{ error }}
+        </div>
+
+        {% endif %}
+
+
+    </div>
+
+
+    <div class="footer">
+
+        Wine Quality Classification | Machine Learning Project
+
+    </div>
 
 </div>
 
